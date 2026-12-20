@@ -1,98 +1,86 @@
-# Tumble
+# TUMBLE — HTML template
 
-A coffee roaster's site told as one scroll — beans tumble from a scoop into the grinder, the grounds pour into the basket, the machine pulls a shot and the cup flies down onto its saucer, each stop in its own colour.
+A coffee roaster's site told as one scroll. A scoop tips, the beans
+fall into a grinder, the grounds pour into a portafilter, the machine
+pulls a shot, and the cup flies down onto its saucer. Each stop has
+its own room colour, a huge word behind the picture, a caption and
+three figures. After the story come a subscription section and a
+footer.
 
-Coffee roaster template — Next.js · TypeScript · Tailwind · Cut-outs on one camera move (GSAP ScrollTrigger)
-
-> **This is source code, not a ready-to-upload website.** There is no
-> `index.html` until you build it. For a plain web host (cPanel, Apache,
-> Nginx, any shared hosting) run `npm install` then `npm run export` and
-> upload what lands in `out/` — see **Deploy** below.
-
-> **Want plain HTML instead?** The `html/` folder is this same site as
-> hand-editable HTML, CSS and JavaScript — no Node, no build step. Open
-> `html/index.html` in a browser, or upload the contents of `html/` to any
-> web host. See `html/README.md`.
-
----
+Plain HTML, CSS and JavaScript. There is no build step and nothing to
+install.
 
 ## Run it
 
-Requires **Node.js 20.9+**.
+Upload the whole folder to any web host, or open `index.html` in a
+browser. An internet connection is needed for the fonts (Google
+Fonts).
 
-```bash
-npm install
-npm run dev
-```
+## Files
 
-Open http://localhost:3000.
+| File | What it holds |
+| --- | --- |
+| `index.html` | The page shell: header, the story's stage, the shop, the footer |
+| `css/style.css` | Colours, type, layout |
+| `js/main.js` | The content (at the top) and how the story moves (below it) |
+| `js/vendor/` | GSAP and its ScrollTrigger plugin (local copies) |
+| `img/` | The cut-out pictures |
 
-## Make it yours
+## Edit it
 
-Everything you need to re-skin lives in **`src/config.ts`** — the brand,
-every line of copy, and every image/video path. Change it there; you
-should rarely need to touch a component.
+- **Words, prices, links:** the lists at the top of `js/main.js`:
+  `BRAND`, `NAV`, `HERO`, `BEATS` (the four stops: the huge word, the
+  caption and the three figures), `SHOP` and `FOOTER`. Words inside
+  `*stars*` are set in italic in the accent colour.
+- **Room colours:** `ROOMS`, one for the opening and one for each stop.
+- **Type and accent colour:** the variables at the top of
+  `css/style.css`, and the font link in `index.html`.
+- **How long the story is:** `.tumble { height: 620svh; }` in
+  `css/style.css`. Taller is slower.
 
-Drop your own media into `public/`. **All the media that ships with
-this template is a demo placeholder, not licensed for a live site**:
-replace every image, film and 3D asset before you launch (see
-`LICENSE.txt`). Leave a media path empty and the
-layout renders a labelled placeholder, so you can restructure before
-your photography arrives.
+## Your own pictures
 
-### Replacing a scroll-scrubbed video
+Every picture is a cut-out on a transparent background, seen from the
+front and slightly above. To replace the product with your own, keep
+the same set:
 
-Scrubbed video must be encoded **all-intra** (every frame a keyframe) or
-seeking judders:
+| File | What it shows |
+| --- | --- |
+| `scoop.webp`, `bean-*.webp` | Where the story starts, and what falls |
+| `grinder.webp` | What the beans fall into |
+| `grounds.webp` | Used very small, many times, as the pouring stream |
+| `portafilter-empty.webp`, `portafilter.webp` | The same picture, empty and full |
+| `machine-1/2/3/0.webp` | The same picture: cup waiting, pouring, full, cup gone |
+| `cup-solo.webp`, `saucer.webp` | The cup that flies and what it lands on, in one shared frame |
+| `bag.webp` | A blank bag; the roast name is printed on it by the page |
 
-```bash
-ffmpeg -i input.mp4 -an -c:v libx264 -preset slow -crf 20 -g 1 \
-  -pix_fmt yuv420p -movflags +faststart public/vid/your-clip.mp4
-```
+Pictures that share a row must be the same size with the object in
+the same place, because the page fades between them.
 
-## Deploy
+If your pictures have different shapes, three sets of numbers in
+`js/main.js` (under "the machinery") place things. They are in "stage
+units", a hundredth of the screen's shorter side:
 
-**Static hosting** (cPanel, Apache, Nginx, Netlify, S3 — any host that
-serves files) — no Node needed on the server:
+- the grinder's outlet: `at(1, 25.5)` in the grains section;
+- the portafilter's place: `x: U(19.3)`, which puts the middle of its
+  basket under the outlet;
+- the flying cup's start: `CUP = { x, y, scale }`, which lays it
+  exactly over the cup in the machine picture.
 
-```bash
-npm install
-npm run export
-```
+## Taking orders
 
-This writes a complete static site to **`out/`**, `index.html` included.
-Upload the **contents** of `out/` (not the folder itself) to your web
-root, e.g. `public_html/`. Re-run `npm run export` and re-upload after
-every change.
+Nothing is sent anywhere. "Start my subscription" and the newsletter
+form only show a message. Both have a comment in `js/main.js` marking
+where to send the data to your own system.
 
-Serve it from the **root** of a domain or subdomain (`example.com/` or
-`brand.example.com/`). Media is referenced from `/`, so uploading it
-into a sub-folder such as `example.com/site/` breaks the videos and
-images — create a subdomain pointing at that folder instead.
+## Licences
 
-Preview the built site locally with `npx serve out`.
+GSAP and ScrollTrigger are included under GSAP's standard licence,
+which is free for commercial use (see gsap.com/licensing). The fonts
+are served by Google Fonts.
 
-**Vercel** — push to a repo and import it; zero config.
+## The images
 
-**Node server** — `npm run build`, then `npm start` behind Nginx:
-
-```nginx
-location / {
-    proxy_pass http://127.0.0.1:3000;
-    proxy_http_version 1.1;
-    proxy_set_header Host $host;
-    proxy_set_header X-Forwarded-Proto $scheme;
-}
-```
-
-## Media in this package
-
-- All the pictures in `public/img/` (scoop, beans, grinder, grounds, portafilter, machine, cup, saucer and bag) were generated with an AI image tool for this template and cut out from their backdrops. They are not photographs of real products. They are demo placeholders, not licensed for production: replace them with your own before launch.
-
-## Licence
-
-A free account, Monthly or Yearly covers one website for this template, your own or
-one client's. Lifetime covers as many websites and clients as you like. You may
-not resell or share this template itself. Full terms: `LICENSE.txt`.
-
-— studio.smartduke.com
+All the pictures were generated with an AI image tool for this
+template and cut out from their backdrops. They are not photographs
+of real products. Replace them with your own for production.
